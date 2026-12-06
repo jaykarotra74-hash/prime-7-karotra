@@ -164,3 +164,133 @@ h1 {
   max-width: 1040px; margin: 24px auto 0; padding: 24px 20px 40px;
   border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem;
 }
+.cr7-pedestal-section {
+  --cr7-glow: rgba(239, 68, 68, 0.5);
+  --cr7-accent: #ef4444;
+  position: relative;
+  margin: 2.5rem auto;
+  padding: 2rem 1.25rem 2.5rem;
+  max-width: 920px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 35%, var(--cr7-glow), rgba(15, 23, 42, 0.92) 72%);
+  box-shadow: 0 0 45px var(--cr7-glow), inset 0 0 24px rgba(255, 255, 255, 0.06);
+  transition: background 0.45s ease, box-shadow 0.45s ease;
+  color: #ffffff;
+  text-align: center;
+  overflow: hidden;
+}
+
+.cr7-pedestal-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.6rem;
+}
+
+.cr7-pedestal-header p {
+  margin: 0 0 1.5rem;
+  color: var(--cr7-accent);
+  font-weight: 600;
+  transition: color 0.35s ease;
+}
+
+.cr7-pedestal-stage {
+  position: relative;
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cr7-track {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.cr7-card {
+  position: absolute;
+  width: 210px;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  transition: transform 0.4s ease, opacity 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  pointer-events: none;
+}
+
+.cr7-card.active {
+  transform: translateX(0) scale(1.05);
+  opacity: 1;
+  z-index: 3;
+  border-color: var(--cr7-accent);
+  box-shadow: 0 12px 32px var(--cr7-glow);
+}
+
+.cr7-card.prev {
+  transform: translateX(-165px) scale(0.82);
+  opacity: 0.65;
+  z-index: 2;
+}
+
+.cr7-card.next {
+  transform: translateX(165px) scale(0.82);
+  opacity: 0.65;
+  z-index: 2;
+}
+
+.cr7-card.hidden {
+  transform: scale(0.65);
+  opacity: 0;
+  z-index: 1;
+}
+
+.cr7-pedestal-base {
+  width: 260px;
+  height: 22px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--cr7-accent) 0%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
+  box-shadow: 0 0 28px var(--cr7-glow);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+  z-index: 1;
+}
+
+.cr7-controls {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 0.85rem;
+  justify-content: center;
+}
+
+.cr7-btn {
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--cr7-accent);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.2s ease;
+}
+
+.cr7-btn:hover {
+  background: var(--cr7-accent);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .cr7-card {
+    width: 165px;
+    height: 210px;
+  }
+  .cr7-card.prev {
+    transform: translateX(-105px) scale(0.78);
+  }
+  .cr7-card.next {
+    transform: translateX(105px) scale(0.78);
+  }
+}

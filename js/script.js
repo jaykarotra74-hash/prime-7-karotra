@@ -756,3 +756,242 @@
     initApp();
   }
 })();
+(() => {
+  "use strict";
+
+  const yearEl = document.getElementById("year");
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  const prime7Shorts = [
+    { title: "Ronaldo Short #1", note: "Prime 7 Karotra Official Edit", videoId: "THmL4WK8Igk" },
+    { title: "Ronaldo Short #2", note: "Prime 7 Karotra Official Edit", videoId: "UYHXhve0c_o" },
+    { title: "Ronaldo Short #3", note: "Prime 7 Karotra Official Edit", videoId: "gOJrpcNSicw" },
+    { title: "Ronaldo Short #4", note: "Prime 7 Karotra Official Edit", videoId: "jS0yrAlH_z0" },
+    { title: "Ronaldo Short #5", note: "Prime 7 Karotra Official Edit", videoId: "QMUjrgi62EI" },
+    { title: "Ronaldo Short #6", note: "Prime 7 Karotra Official Edit", videoId: "ZSl4_J1Cj_M" },
+    { title: "Ronaldo Short #7", note: "Prime 7 Karotra Official Edit", videoId: "P6V1Y4L012Y" }
+  ];
+
+  const cr7Slides = [
+    { title: "CR7 Moment #1", src: "./images (5).jpeg", glow: "rgba(239, 68, 68, 0.65)", accent: "#ef4444" },
+    { title: "CR7 Moment #2", src: "./images (6).jpeg", glow: "rgba(59, 130, 246, 0.65)", accent: "#3b82f6" },
+    { title: "CR7 Moment #3", src: "./images (7).jpeg", glow: "rgba(234, 179, 8, 0.65)", accent: "#eab308" },
+    { title: "CR7 Moment #4", src: "./images (8).jpeg", glow: "rgba(16, 185, 129, 0.65)", accent: "#10b981" },
+    { title: "CR7 Moment #5", src: "./images (9).jpeg", glow: "rgba(168, 85, 247, 0.65)", accent: "#a855f7" },
+    { title: "CR7 Moment #6", src: "./images (10).jpeg", glow: "rgba(249, 115, 22, 0.65)", accent: "#f97316" },
+    {
+      title: "CR7 Goal Celebration",
+      src: "./pngtree-cristiano-ronaldo-football-player-celebrating-goal-illustration-png-image_13305749.png",
+      glow: "rgba(249, 115, 22, 0.65)",
+      accent: "#f97316"
+    }
+  ];
+
+  // Scroll-driven full-screen background photos (Mountain -> Mist Peak -> Ridge -> Valley)
+  const bgFrames = [
+    {
+      label: "MOUNTAIN HORIZON",
+      src: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80"
+    },
+    {
+      label: "MISTY PEAKS",
+      src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80"
+    },
+    {
+      label: "HIGHLAND RIDGE",
+      src: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1920&q=80"
+    },
+    {
+      label: "ALPINE DAWN",
+      src: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80"
+    }
+  ];
+
+  function renderShortsGrid() {
+    const gridEl = document.getElementById("video-grid");
+    if (!gridEl) return;
+
+    gridEl.innerHTML = prime7Shorts
+      .map(
+        (vid) => `
+      <article class="card">
+        <div class="card-short-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/${vid.videoId}"
+            title="${vid.title}"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="card-body">
+          <h3>${vid.title}</h3>
+          <p>${vid.note}</p>
+        </div>
+      </article>
+    `
+      )
+      .join("");
+  }
+
+  function initCr7Carousel() {
+    const track = document.getElementById("cr7-track");
+    const titleEl = document.getElementById("cr7-slide-title");
+    const stageEl = document.getElementById("cr7-stage");
+    const prevBtn = document.getElementById("cr7-prev");
+    const nextBtn = document.getElementById("cr7-next");
+    if (!track || !stageEl || !prevBtn || !nextBtn) return;
+
+    let current = 0;
+
+    function renderCr7Slides() {
+      const total = cr7Slides.length;
+      track.innerHTML = "";
+      cr7Slides.forEach((slide, idx) => {
+        const img = document.createElement("img");
+        img.onerror = () => {
+          img.classList.add("hidden");
+        };
+        img.src = encodeURI(slide.src);
+        img.alt = slide.title;
+        img.className = "cr7-card";
+        if (idx === current) {
+          img.classList.add("active");
+        } else if (idx === (current - 1 + total) % total) {
+          img.classList.add("prev");
+        } else if (idx === (current + 1) % total) {
+          img.classList.add("next");
+        } else {
+          img.classList.add("hidden");
+        }
+        track.appendChild(img);
+      });
+
+      const active = cr7Slides[current];
+      if (titleEl) titleEl.textContent = active.title;
+      stageEl.style.setProperty("--cr7-glow", active.glow);
+      stageEl.style.setProperty("--cr7-accent", active.accent);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      current = (current - 1 + cr7Slides.length) % cr7Slides.length;
+      renderCr7Slides();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      current = (current + 1) % cr7Slides.length;
+      renderCr7Slides();
+    });
+
+    renderCr7Slides();
+  }
+
+  function initFullscreenMountainScroll() {
+    if (document.getElementById("p7-fullscreen-bg")) return;
+
+    const style = document.createElement("style");
+    style.id = "p7-fullscreen-mountain-style";
+    style.textContent = `
+      #p7-fullscreen-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        background: #090c12;
+      }
+      .p7-bg-slide {
+        position: absolute;
+        inset: -6%;
+        background-size: cover;
+        background-position: center center;
+        opacity: 0;
+        transform: scale(1.08) translate3d(0, 0, 0);
+        transition: opacity 0.85s ease, transform 0.14s linear;
+        will-change: opacity, transform;
+      }
+      .p7-bg-slide.is-active {
+        opacity: 0.42;
+      }
+      #p7-bg-mist {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(248, 250, 252, 0.14) 0%, rgba(15, 23, 42, 0.52) 55%, rgba(9, 12, 18, 0.85) 100%);
+        backdrop-filter: blur(0px);
+        transition: backdrop-filter 0.2s linear;
+      }
+      #p7-bg-scene-tag {
+        position: fixed;
+        left: 16px;
+        bottom: 16px;
+        z-index: 9990;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: rgba(255, 255, 255, 0.85);
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        pointer-events: none;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const container = document.createElement("div");
+    container.id = "p7-fullscreen-bg";
+    container.setAttribute("aria-hidden", "true");
+
+    const slideElements = bgFrames.map((frame, index) => {
+      const div = document.createElement("div");
+      div.className = `p7-bg-slide${index === 0 ? " is-active" : ""}`;
+      div.style.backgroundImage = `url("${frame.src}")`;
+      container.appendChild(div);
+      return div;
+    });
+
+    const mist = document.createElement("div");
+    mist.id = "p7-bg-mist";
+    container.appendChild(mist);
+
+    document.body.prepend(container);
+
+    const tag = document.createElement("div");
+    tag.id = "p7-bg-scene-tag";
+    tag.textContent = bgFrames[0].label;
+    document.body.appendChild(tag);
+
+    let activeIdx = 0;
+
+    function updateOnScroll() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(0.9999, Math.max(0, window.scrollY / maxScroll));
+      const nextIdx = Math.min(bgFrames.length - 1, Math.floor(progress * bgFrames.length));
+
+      if (nextIdx !== activeIdx) {
+        slideElements[activeIdx].classList.remove("is-active");
+        slideElements[nextIdx].classList.add("is-active");
+        activeIdx = nextIdx;
+        tag.textContent = bgFrames[activeIdx].label;
+      }
+
+      const localStep = (progress * bgFrames.length) % 1;
+      const scale = (1.06 + localStep * 0.08).toFixed(3);
+      const yMove = (-localStep * 24).toFixed(1);
+      slideElements[activeIdx].style.transform = `scale(${scale}) translate3d(0, ${yMove}px, 0)`;
+
+      const blurPx = (Math.sin(localStep * Math.PI) * 3.5).toFixed(2);
+      mist.style.backdropFilter = `blur(${blurPx}px)`;
+    }
+
+    window.addEventListener("scroll", updateOnScroll, { passive: true });
+    updateOnScroll();
+  }
+
+  renderShortsGrid();
+  initCr7Carousel();
+  initFullscreenMountainScroll();
+})();

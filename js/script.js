@@ -1,52 +1,376 @@
 (() => {
-  const yearEl = document.getElementById("year");
-  if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
-  }
+  "use strict";
 
-  const prime7Shorts = [
-    { title: "Ronaldo Short #1", note: "Prime 7 Karotra Official Edit", videoId: "THmL4WK8Igk", tag: "classic" },
-    { title: "Ronaldo Short #2", note: "Prime 7 Karotra Official Edit", videoId: "UYHXhve0c_o", tag: "classic" },
-    { title: "Ronaldo Short #3", note: "Prime 7 Karotra Official Edit", videoId: "gOJrpcNSicw", tag: "classic" },
-    { title: "Ronaldo Short #4", note: "Prime 7 Karotra Official Edit", videoId: "jS0yrAlH_z0", tag: "new" },
-    { title: "Ronaldo Short #5", note: "Prime 7 Karotra Official Edit", videoId: "QMUjrgi62EI", tag: "new" },
-    { title: "Ronaldo Short #6", note: "Prime 7 Karotra Official Edit", videoId: "ZSl4_J1Cj_M", tag: "new" },
-    { title: "Ronaldo Short #7", note: "Prime 7 Karotra Official Edit", videoId: "P6V1Y4L012Y", tag: "new" }
+  const APP_CONFIG = {
+    brandName: "PRIME 7 KAROTRA",
+    editionLabel: "2026 VISUAL EDITION",
+    scrollSmooth: true,
+    autoplayMs: 5200,
+    tiltMaxDeg: 6.5,
+    parallaxStrength: 36
+  };
+
+  const PRIME7_SHORTS = [
+    {
+      id: "s1",
+      title: "Ronaldo Short #1",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "THmL4WK8Igk",
+      category: "classic"
+    },
+    {
+      id: "s2",
+      title: "Ronaldo Short #2",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "UYHXhve0c_o",
+      category: "classic"
+    },
+    {
+      id: "s3",
+      title: "Ronaldo Short #3",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "gOJrpcNSicw",
+      category: "classic"
+    },
+    {
+      id: "s4",
+      title: "Ronaldo Short #4",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "jS0yrAlH_z0",
+      category: "new"
+    },
+    {
+      id: "s5",
+      title: "Ronaldo Short #5",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "QMUjrgi62EI",
+      category: "new"
+    },
+    {
+      id: "s6",
+      title: "Ronaldo Short #6",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "ZSl4_J1Cj_M",
+      category: "new"
+    },
+    {
+      id: "s7",
+      title: "Ronaldo Short #7",
+      note: "Prime 7 Karotra Official Edit",
+      videoId: "P6V1Y4L012Y",
+      category: "new"
+    }
   ];
 
-  const cr7Slides = [
-    { title: "CR7 Moment #1", src: "./images (5).jpeg", glow: "rgba(239, 68, 68, 0.72)", accent: "#ef4444" },
-    { title: "CR7 Moment #2", src: "./images (6).jpeg", glow: "rgba(59, 130, 246, 0.72)", accent: "#3b82f6" },
-    { title: "CR7 Moment #3", src: "./images (7).jpeg", glow: "rgba(234, 179, 8, 0.72)", accent: "#eab308" },
-    { title: "CR7 Moment #4", src: "./images (8).jpeg", glow: "rgba(16, 185, 129, 0.72)", accent: "#10b981" },
-    { title: "CR7 Moment #5", src: "./images (9).jpeg", glow: "rgba(168, 85, 247, 0.72)", accent: "#a855f7" },
-    { title: "CR7 Moment #6", src: "./images (10).jpeg", glow: "rgba(249, 115, 22, 0.72)", accent: "#f97316" },
+  const CR7_SLIDES = [
+    {
+      title: "CR7 Moment #1",
+      subtitle: "Precision & Speed",
+      src: "./images (5).jpeg",
+      glow: "rgba(239, 68, 68, 0.58)",
+      accent: "#ef4444"
+    },
+    {
+      title: "CR7 Moment #2",
+      subtitle: "Matchday Focus",
+      src: "./images (6).jpeg",
+      glow: "rgba(59, 130, 246, 0.58)",
+      accent: "#3b82f6"
+    },
+    {
+      title: "CR7 Moment #3",
+      subtitle: "Clutch Finish",
+      src: "./images (7).jpeg",
+      glow: "rgba(234, 179, 8, 0.58)",
+      accent: "#eab308"
+    },
+    {
+      title: "CR7 Moment #4",
+      subtitle: "Iconic Presence",
+      src: "./images (8).jpeg",
+      glow: "rgba(16, 185, 129, 0.58)",
+      accent: "#10b981"
+    },
+    {
+      title: "CR7 Moment #5",
+      subtitle: "Championship Drive",
+      src: "./images (9).jpeg",
+      glow: "rgba(168, 85, 247, 0.58)",
+      accent: "#a855f7"
+    },
+    {
+      title: "CR7 Moment #6",
+      subtitle: "Prime Mentality",
+      src: "./images (10).jpeg",
+      glow: "rgba(249, 115, 22, 0.58)",
+      accent: "#f97316"
+    },
     {
       title: "CR7 Goal Celebration",
+      subtitle: "Signature Siuu Energy",
       src: "./pngtree-cristiano-ronaldo-football-player-celebrating-goal-illustration-png-image_13305749.png",
-      glow: "rgba(249, 115, 22, 0.72)",
+      glow: "rgba(249, 115, 22, 0.62)",
       accent: "#f97316"
     }
   ];
 
-  const injectHighFiStyles = () => {
-    if (document.getElementById("prime7-highfi-style")) return;
+  const SHOWCASE_SCENES = [
+    {
+      id: "horizon",
+      kicker: "SCENE 01 / ATMOSPHERE",
+      heading: "CINEMATIC MOTION",
+      caption: "Atmospheric depth, mist layers, and high-contrast editorial typography.",
+      gradient: "radial-gradient(circle at 50% 35%, rgba(249, 115, 22, 0.28), rgba(15, 23, 42, 0.96) 72%)",
+      accent: "#f97316"
+    },
+    {
+      id: "velocity",
+      kicker: "SCENE 02 / PRECISION",
+      heading: "SHORTS & REELS",
+      caption: "Curated CR7 edits and high-energy short-form highlights in one grid.",
+      gradient: "radial-gradient(circle at 65% 40%, rgba(59, 130, 246, 0.28), rgba(15, 23, 42, 0.96) 72%)",
+      accent: "#3b82f6"
+    },
+    {
+      id: "legacy",
+      kicker: "SCENE 03 / ICONIC",
+      heading: "PRIME 7 LEGACY",
+      caption: "Interactive stage transitions with smooth scroll and keyboard controls.",
+      gradient: "radial-gradient(circle at 35% 45%, rgba(239, 68, 68, 0.30), rgba(15, 23, 42, 0.96) 72%)",
+      accent: "#ef4444"
+    }
+  ];
+
+  const state = {
+    activeFilter: "all",
+    activeScene: 0,
+    cr7Index: 0,
+    scrollRatio: 0,
+    autoplayTimer: null,
+    isPaused: false
+  };
+
+  function setYear() {
+    const yearEl = document.getElementById("year");
+    if (yearEl) {
+      yearEl.textContent = String(new Date().getFullYear());
+    }
+  }
+
+  function injectCinematicStyles() {
+    const styleId = "p7-cinematic-2026-style";
+    if (document.getElementById(styleId)) return;
+
     const style = document.createElement("style");
-    style.id = "prime7-highfi-style";
+    style.id = styleId;
     style.textContent = `
-      #prime7-progress {
+      :root {
+        --p7-bg: #07090e;
+        --p7-surface: rgba(15, 20, 32, 0.78);
+        --p7-border: rgba(255, 255, 255, 0.14);
+        --p7-text: #f8fafc;
+        --p7-muted: #94a3b8;
+        --p7-accent: #f97316;
+      }
+
+      #p7-scroll-meter {
         position: fixed;
         top: 0;
         left: 0;
-        height: 3.5px;
+        height: 3px;
         width: 0%;
         z-index: 9999;
-        background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #3b82f6);
-        box-shadow: 0 0 12px rgba(249, 115, 22, 0.65);
-        transition: width 0.12s linear;
+        background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #38bdf8);
+        box-shadow: 0 0 14px rgba(249, 115, 22, 0.75);
         pointer-events: none;
+        transition: width 0.08s linear;
       }
-      #prime7-top-btn {
+
+      #p7-hero-banner {
+        position: relative;
+        overflow: hidden;
+        margin: 16px auto 24px;
+        padding: 44px 24px 36px;
+        max-width: 1180px;
+        border-radius: 22px;
+        border: 1px solid var(--p7-border);
+        background: var(--p7-bg);
+        color: var(--p7-text);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        font-family: inherit;
+      }
+
+      #p7-hero-bg {
+        position: absolute;
+        inset: -24px;
+        background: radial-gradient(circle at 50% 35%, rgba(249, 115, 22, 0.28), rgba(15, 23, 42, 0.96) 72%);
+        filter: blur(4px);
+        transform: translate3d(0, 0, 0) scale(1.06);
+        transition: background 0.55s ease, transform 0.16s ease-out;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      #p7-hero-fog {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(7, 9, 14, 0.25) 0%, rgba(7, 9, 14, 0.72) 100%),
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.025) 0px,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px,
+            transparent 64px
+          );
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      #p7-hero-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .p7-top-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .p7-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f8fafc;
+      }
+
+      .p7-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--p7-accent);
+        box-shadow: 0 0 10px var(--p7-accent);
+      }
+
+      #p7-scene-title {
+        margin: 4px 0;
+        font-size: clamp(2rem, 5.2vw, 3.6rem);
+        line-height: 1.04;
+        letter-spacing: 0.08em;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #ffffff;
+        text-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      }
+
+      #p7-scene-caption {
+        margin: 0;
+        max-width: 640px;
+        font-size: 0.98rem;
+        line-height: 1.55;
+        color: #cbd5e1;
+      }
+
+      .p7-scene-switch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .p7-scene-btn {
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(15, 23, 42, 0.68);
+        color: #e2e8f0;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition: all 0.22s ease;
+      }
+
+      .p7-scene-btn.is-active,
+      .p7-scene-btn:hover {
+        background: #ffffff;
+        color: #090d16;
+        border-color: #ffffff;
+      }
+
+      #p7-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 18px;
+      }
+
+      .p7-filter-btn {
+        padding: 8px 15px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(15, 23, 42, 0.78);
+        color: #f1f5f9;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .p7-filter-btn:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.55);
+      }
+
+      .p7-filter-btn.is-active {
+        background: linear-gradient(135deg, #ef4444, #f97316);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.32);
+      }
+
+      .p7-card-tag {
+        display: inline-block;
+        margin-bottom: 6px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        background: rgba(249, 115, 22, 0.16);
+        color: #fb923c;
+      }
+
+      #cr7-stage {
+        border-radius: 18px;
+        transition: transform 0.18s ease-out, box-shadow 0.35s ease;
+        box-shadow: 0 20px 48px var(--cr7-glow, rgba(239, 68, 68, 0.45));
+      }
+
+      #cr7-index-badge {
+        margin-left: 8px;
+        font-size: 0.85em;
+        opacity: 0.8;
+        font-weight: 700;
+      }
+
+      #p7-back-to-top {
         position: fixed;
         right: 18px;
         bottom: 18px;
@@ -55,110 +379,180 @@
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.22);
         background: rgba(15, 23, 42, 0.9);
-        color: #f8fafc;
+        color: #ffffff;
         font-size: 13px;
         font-weight: 700;
-        letter-spacing: 0.4px;
         cursor: pointer;
         opacity: 0;
         transform: translateY(12px);
-        transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s ease;
         pointer-events: none;
         backdrop-filter: blur(10px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        transition: opacity 0.25s ease, transform 0.25s ease;
       }
-      #prime7-top-btn.visible {
+
+      #p7-back-to-top.is-visible {
         opacity: 1;
         transform: translateY(0);
         pointer-events: auto;
       }
-      #prime7-top-btn:hover {
-        background: rgba(30, 41, 59, 0.98);
-      }
-      #prime7-filter-bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 0 0 16px 0;
-      }
-      .prime7-filter-btn {
-        padding: 7px 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        background: rgba(15, 23, 42, 0.72);
-        color: #e2e8f0;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-      }
-      .prime7-filter-btn.active,
-      .prime7-filter-btn:hover {
-        background: linear-gradient(135deg, #ef4444, #f97316);
-        border-color: transparent;
-        color: #ffffff;
-        box-shadow: 0 6px 18px rgba(239, 68, 68, 0.32);
-      }
-      .prime7-badge {
-        display: inline-block;
-        margin-bottom: 6px;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        background: rgba(249, 115, 22, 0.16);
-        color: #fb923c;
-      }
-      #cr7-stage {
-        transition: transform 0.18s ease-out, box-shadow 0.35s ease;
-        box-shadow: 0 18px 45px var(--cr7-glow, rgba(239, 68, 68, 0.45));
-        border-radius: 16px;
-      }
-      #cr7-counter {
-        margin-left: 8px;
-        font-size: 0.85em;
-        opacity: 0.8;
-        font-weight: 700;
-      }
     `;
     document.head.appendChild(style);
-  };
+  }
 
-  const renderShortsGrid = (filter = "all") => {
+  function buildHeroShowcase() {
+    if (document.getElementById("p7-hero-banner")) return;
+
+    const anchorTarget =
+      document.querySelector("header") ||
+      document.querySelector("main") ||
+      document.body.firstElementChild;
+
+    if (!anchorTarget || !anchorTarget.parentNode) return;
+
+    const banner = document.createElement("section");
+    banner.id = "p7-hero-banner";
+    banner.setAttribute("aria-label", "2026 Visual Showcase");
+
+    const bg = document.createElement("div");
+    bg.id = "p7-hero-bg";
+
+    const fog = document.createElement("div");
+    fog.id = "p7-hero-fog";
+
+    const content = document.createElement("div");
+    content.id = "p7-hero-content";
+
+    const topRow = document.createElement("div");
+    topRow.className = "p7-top-row";
+
+    const leftPill = document.createElement("span");
+    leftPill.className = "p7-pill";
+    leftPill.innerHTML = `<span class="p7-dot"></span>${APP_CONFIG.brandName}`;
+
+    const rightPill = document.createElement("span");
+    rightPill.className = "p7-pill";
+    rightPill.id = "p7-scene-kicker";
+    rightPill.textContent = SHOWCASE_SCENES[0].kicker;
+
+    topRow.appendChild(leftPill);
+    topRow.appendChild(rightPill);
+
+    const heading = document.createElement("h2");
+    heading.id = "p7-scene-title";
+    heading.textContent = SHOWCASE_SCENES[0].heading;
+
+    const caption = document.createElement("p");
+    caption.id = "p7-scene-caption";
+    caption.textContent = SHOWCASE_SCENES[0].caption;
+
+    const switcher = document.createElement("div");
+    switcher.className = "p7-scene-switch";
+
+    SHOWCASE_SCENES.forEach((scene, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `p7-scene-btn${idx === 0 ? " is-active" : ""}`;
+      btn.textContent = scene.heading;
+      btn.addEventListener("click", () => applyScene(idx));
+      switcher.appendChild(btn);
+    });
+
+    content.appendChild(topRow);
+    content.appendChild(heading);
+    content.appendChild(caption);
+    content.appendChild(switcher);
+
+    banner.appendChild(bg);
+    banner.appendChild(fog);
+    banner.appendChild(content);
+
+    banner.addEventListener("mousemove", (event) => {
+      const rect = banner.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      const moveX = (-nx * APP_CONFIG.parallaxStrength).toFixed(1);
+      const moveY = (-ny * APP_CONFIG.parallaxStrength * 0.6).toFixed(1);
+      bg.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(1.08)`;
+    });
+
+    banner.addEventListener("mouseleave", () => {
+      bg.style.transform = "translate3d(0, 0, 0) scale(1.06)";
+    });
+
+    if (anchorTarget.tagName === "HEADER" && anchorTarget.nextSibling) {
+      anchorTarget.parentNode.insertBefore(banner, anchorTarget.nextSibling);
+    } else {
+      anchorTarget.parentNode.insertBefore(banner, anchorTarget);
+    }
+  }
+
+  function applyScene(index) {
+    const safeIndex = ((index % SHOWCASE_SCENES.length) + SHOWCASE_SCENES.length) % SHOWCASE_SCENES.length;
+    state.activeScene = safeIndex;
+    const scene = SHOWCASE_SCENES[safeIndex];
+
+    const bg = document.getElementById("p7-hero-bg");
+    const kicker = document.getElementById("p7-scene-kicker");
+    const title = document.getElementById("p7-scene-title");
+    const caption = document.getElementById("p7-scene-caption");
+    const buttons = document.querySelectorAll(".p7-scene-btn");
+
+    if (bg) bg.style.background = scene.gradient;
+    if (kicker) kicker.textContent = scene.kicker;
+    if (title) title.textContent = scene.heading;
+    if (caption) caption.textContent = scene.caption;
+    document.documentElement.style.setProperty("--p7-accent", scene.accent);
+
+    buttons.forEach((btn, idx) => {
+      btn.classList.toggle("is-active", idx === safeIndex);
+    });
+  }
+
+  function renderShortsGrid(filterKey) {
     const gridEl = document.getElementById("video-grid");
     if (!gridEl) return;
 
-    let bar = document.getElementById("prime7-filter-bar");
-    if (!bar && gridEl.parentElement) {
-      bar = document.createElement("div");
-      bar.id = "prime7-filter-bar";
-      const filters = [
-        { id: "all", label: `All Shorts (${prime7Shorts.length})` },
-        { id: "new", label: "New 4 Shorts" },
-        { id: "classic", label: "First 3 Shorts" }
+    state.activeFilter = filterKey || "all";
+
+    let filterBar = document.getElementById("p7-filter-bar");
+    if (!filterBar && gridEl.parentElement) {
+      filterBar = document.createElement("div");
+      filterBar.id = "p7-filter-bar";
+
+      const filterOptions = [
+        { key: "all", label: `All Shorts (${PRIME7_SHORTS.length})` },
+        { key: "new", label: "New 4 Shorts" },
+        { key: "classic", label: "First 3 Shorts" }
       ];
-      filters.forEach((f) => {
+
+      filterOptions.forEach((opt) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `prime7-filter-btn${f.id === filter ? " active" : ""}`;
-        btn.dataset.filter = f.id;
-        btn.textContent = f.label;
+        btn.className = `p7-filter-btn${opt.key === state.activeFilter ? " is-active" : ""}`;
+        btn.textContent = opt.label;
         btn.addEventListener("click", () => {
-          bar.querySelectorAll(".prime7-filter-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          renderShortsGrid(f.id);
+          filterBar.querySelectorAll(".p7-filter-btn").forEach((el) => {
+            el.classList.remove("is-active");
+          });
+          btn.classList.add("is-active");
+          renderShortsGrid(opt.key);
         });
-        bar.appendChild(btn);
+        filterBar.appendChild(btn);
       });
-      gridEl.parentElement.insertBefore(bar, gridEl);
+
+      gridEl.parentElement.insertBefore(filterBar, gridEl);
     }
 
-    const items = filter === "all" ? prime7Shorts : prime7Shorts.filter((v) => v.tag === filter);
-    gridEl.innerHTML = items
+    const filteredList =
+      state.activeFilter === "all"
+        ? PRIME7_SHORTS
+        : PRIME7_SHORTS.filter((item) => item.category === state.activeFilter);
+
+    gridEl.innerHTML = filteredList
       .map(
         (vid) => `
-      <article class="card">
+      <article class="card" data-video-id="${vid.videoId}">
         <div class="card-short-wrap">
           <iframe
             src="https://www.youtube.com/embed/${vid.videoId}"
@@ -169,7 +563,7 @@
           ></iframe>
         </div>
         <div class="card-body">
-          <span class="prime7-badge">${vid.tag === "new" ? "New Drop" : "Prime Edit"}</span>
+          <span class="p7-card-tag">${vid.category === "new" ? "New Drop" : "Prime 7 Edit"}</span>
           <h3>${vid.title}</h3>
           <p>${vid.note}</p>
         </div>
@@ -177,137 +571,188 @@
     `
       )
       .join("");
-  };
+  }
 
-  const initScrollUi = () => {
-    const progress = document.createElement("div");
-    progress.id = "prime7-progress";
-    document.body.appendChild(progress);
-
-    const topBtn = document.createElement("button");
-    topBtn.id = "prime7-top-btn";
-    topBtn.type = "button";
-    topBtn.textContent = "↑ Top";
-    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-    document.body.appendChild(topBtn);
-
-    const updateScroll = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
-      progress.style.width = `${ratio}%`;
-      topBtn.classList.toggle("visible", window.scrollY > 300);
-    };
-
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    updateScroll();
-  };
-
-  const initCr7Carousel = () => {
+  function renderCr7Slide() {
     const track = document.getElementById("cr7-track");
     const titleEl = document.getElementById("cr7-slide-title");
     const stageEl = document.getElementById("cr7-stage");
-    const prevBtn = document.getElementById("cr7-prev");
-    const nextBtn = document.getElementById("cr7-next");
-    if (!track || !stageEl || !prevBtn || !nextBtn) return;
+    if (!track || !stageEl) return;
 
-    let current = 0;
-    let timer = null;
+    const total = CR7_SLIDES.length;
+    const current = ((state.cr7Index % total) + total) % total;
+    state.cr7Index = current;
 
-    const counterEl = document.createElement("span");
-    counterEl.id = "cr7-counter";
-    if (titleEl && titleEl.parentElement) {
-      titleEl.parentElement.appendChild(counterEl);
+    track.innerHTML = "";
+
+    CR7_SLIDES.forEach((slide, idx) => {
+      const img = document.createElement("img");
+      img.className = "cr7-card";
+      img.alt = slide.title;
+      img.decoding = "async";
+      img.onerror = () => {
+        img.classList.add("hidden");
+      };
+      img.src = encodeURI(slide.src);
+
+      if (idx === current) {
+        img.classList.add("active");
+      } else if (idx === (current - 1 + total) % total) {
+        img.classList.add("prev");
+      } else if (idx === (current + 1) % total) {
+        img.classList.add("next");
+      } else {
+        img.classList.add("hidden");
+      }
+
+      track.appendChild(img);
+    });
+
+    const activeSlide = CR7_SLIDES[current];
+    if (titleEl) {
+      titleEl.textContent = activeSlide.title;
+      let badge = document.getElementById("cr7-index-badge");
+      if (!badge && titleEl.parentElement) {
+        badge = document.createElement("span");
+        badge.id = "cr7-index-badge";
+        titleEl.parentElement.appendChild(badge);
+      }
+      if (badge) {
+        badge.textContent = `(${current + 1}/${total})`;
+      }
     }
 
-    const renderSlides = () => {
-      const total = cr7Slides.length;
-      track.innerHTML = "";
+    stageEl.style.setProperty("--cr7-glow", activeSlide.glow);
+    stageEl.style.setProperty("--cr7-accent", activeSlide.accent);
+  }
 
-      cr7Slides.forEach((slide, idx) => {
-        const img = document.createElement("img");
-        img.onerror = () => img.classList.add("hidden");
-        img.src = encodeURI(slide.src);
-        img.alt = slide.title;
-        img.className = "cr7-card";
+  function stepCr7(delta) {
+    state.cr7Index += delta;
+    renderCr7Slide();
+  }
 
-        if (idx === current) {
-          img.classList.add("active");
-        } else if (idx === (current - 1 + total) % total) {
-          img.classList.add("prev");
-        } else if (idx === (current + 1) % total) {
-          img.classList.add("next");
-        } else {
-          img.classList.add("hidden");
-        }
-        track.appendChild(img);
+  function stopAutoplay() {
+    if (state.autoplayTimer !== null) {
+      window.clearInterval(state.autoplayTimer);
+      state.autoplayTimer = null;
+    }
+  }
+
+  function startAutoplay() {
+    stopAutoplay();
+    if (state.isPaused) return;
+    state.autoplayTimer = window.setInterval(() => {
+      stepCr7(1);
+    }, APP_CONFIG.autoplayMs);
+  }
+
+  function bindCr7Controls() {
+    const prevBtn = document.getElementById("cr7-prev");
+    const nextBtn = document.getElementById("cr7-next");
+    const stageEl = document.getElementById("cr7-stage");
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        stepCr7(-1);
+        startAutoplay();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        stepCr7(1);
+        startAutoplay();
+      });
+    }
+
+    if (stageEl) {
+      stageEl.addEventListener("mouseenter", () => {
+        state.isPaused = true;
+        stopAutoplay();
       });
 
-      const active = cr7Slides[current];
-      if (titleEl) titleEl.textContent = active.title;
-      counterEl.textContent = `(${current + 1}/${total})`;
-      stageEl.style.setProperty("--cr7-glow", active.glow);
-      stageEl.style.setProperty("--cr7-accent", active.accent);
-    };
+      stageEl.addEventListener("mouseleave", () => {
+        state.isPaused = false;
+        stageEl.style.transform = "";
+        startAutoplay();
+      });
 
-    const stopTimer = () => {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
+      stageEl.addEventListener("mousemove", (event) => {
+        const rect = stageEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const rx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ry = (event.clientY - rect.top) / rect.height - 0.5;
+        const rotY = (rx * APP_CONFIG.tiltMaxDeg * 2).toFixed(2);
+        const rotX = (-ry * APP_CONFIG.tiltMaxDeg * 2).toFixed(2);
+        stageEl.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      });
+    }
+
+    document.addEventListener("keydown", (event) => {
+      const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      if (event.key === "ArrowLeft") {
+        stepCr7(-1);
+        startAutoplay();
+      } else if (event.key === "ArrowRight") {
+        stepCr7(1);
+        startAutoplay();
+      }
+    });
+  }
+
+  function initScrollChrome() {
+    const meter = document.createElement("div");
+    meter.id = "p7-scroll-meter";
+    document.body.appendChild(meter);
+
+    const topBtn = document.createElement("button");
+    topBtn.id = "p7-back-to-top";
+    topBtn.type = "button";
+    topBtn.textContent = "↑ Top";
+    topBtn.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: APP_CONFIG.scrollSmooth ? "smooth" : "auto"
+      });
+    });
+    document.body.appendChild(topBtn);
+
+    const handleScroll = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+      state.scrollRatio = pct / 100;
+
+      meter.style.width = `${pct.toFixed(2)}%`;
+      topBtn.classList.toggle("is-visible", window.scrollY > 320);
+
+      const bg = document.getElementById("p7-hero-bg");
+      if (bg) {
+        const yShift = Math.min(48, window.scrollY * 0.14).toFixed(1);
+        bg.style.top = `${yShift}px`;
       }
     };
 
-    const startTimer = () => {
-      stopTimer();
-      timer = window.setInterval(() => {
-        current = (current + 1) % cr7Slides.length;
-        renderSlides();
-      }, 4500);
-    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+  }
 
-    prevBtn.addEventListener("click", () => {
-      current = (current - 1 + cr7Slides.length) % cr7Slides.length;
-      renderSlides();
-      startTimer();
-    });
+  function initApp() {
+    setYear();
+    injectCinematicStyles();
+    buildHeroShowcase();
+    initScrollChrome();
+    renderShortsGrid("all");
+    renderCr7Slide();
+    bindCr7Controls();
+    startAutoplay();
+  }
 
-    nextBtn.addEventListener("click", () => {
-      current = (current + 1) % cr7Slides.length;
-      renderSlides();
-      startTimer();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") {
-        current = (current - 1 + cr7Slides.length) % cr7Slides.length;
-        renderSlides();
-        startTimer();
-      } else if (e.key === "ArrowRight") {
-        current = (current + 1) % cr7Slides.length;
-        renderSlides();
-        startTimer();
-      }
-    });
-
-    stageEl.addEventListener("mousemove", (e) => {
-      const rect = stageEl.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      stageEl.style.transform = `perspective(950px) rotateY(${(x * 7).toFixed(2)}deg) rotateX(${(-y * 7).toFixed(2)}deg)`;
-    });
-
-    stageEl.addEventListener("mouseleave", () => {
-      stageEl.style.transform = "";
-      startTimer();
-    });
-
-    stageEl.addEventListener("mouseenter", stopTimer);
-
-    renderSlides();
-    startTimer();
-  };
-
-  injectHighFiStyles();
-  initScrollUi();
-  renderShortsGrid("all");
-  initCr7Carousel();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp, { once: true });
+  } else {
+    initApp();
+  }
 })();

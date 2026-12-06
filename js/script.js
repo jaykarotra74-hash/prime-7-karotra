@@ -6,7 +6,7 @@ if (yearEl) {
 const prime7Shorts = [
   { title: "Ronaldo Short #1", note: "Prime 7 Karotra Official Edit", videoId: "THmL4WK8Igk" },
   { title: "Ronaldo Short #2", note: "Prime 7 Karotra Official Edit", videoId: "UYHXhve0c_o" },
-  { title: "Ronaldo Short #3", note: "Prime 7 Karotra Official Edit", videoId: "gOJtgCNSicw" }
+  { title: "Ronaldo Short #3", note: "Prime 7 Karotra Official Edit", videoId: "gOJrpcNSicw" }
 ];
 
 const gridEl = document.getElementById("video-grid");
@@ -28,6 +28,7 @@ if (gridEl) {
     </article>
   `).join("");
 }
+
 (() => {
   const track = document.getElementById("cr7-track");
   const titleEl = document.getElementById("cr7-slide-title");
@@ -37,13 +38,13 @@ if (gridEl) {
   if (!track || !stageEl || !prevBtn || !nextBtn) return;
 
   const cr7Slides = [
-    { title: "CR7 Moment #1", src: "./images (5).jpeg", glow: "rgba(239, 68, 68, 0.55)", accent: "#ef4444" },
-    { title: "CR7 Moment #2", src: "./images (6).jpeg", glow: "rgba(59, 130, 246, 0.55)", accent: "#3b82f6" },
-    { title: "CR7 Moment #3", src: "./images (7).jpeg", glow: "rgba(234, 179, 8, 0.55)", accent: "#eab308" },
-    { title: "CR7 Moment #4", src: "./images (8).jpeg", glow: "rgba(16, 185, 129, 0.55)", accent: "#10b981" },
-    { title: "CR7 Moment #5", src: "./images (9).jpeg", glow: "rgba(168, 85, 247, 0.55)", accent: "#a855f7" },
-    { title: "CR7 Moment #6", src: "./images (10).jpeg", glow: "rgba(249, 115, 22, 0.55)", accent: "#f97316" },
-    { title: "CR7 Goal Celebration", src: "./pngtree-cristiano-ronaldo-football-player-celebrating-goal-illustration-png-image_17856069.webp", glow: "rgba(236, 72, 153, 0.55)", accent: "#ec4899" }
+    { title: "CR7 Moment #1", src: "./images (5).jpeg", glow: "rgba(239, 68, 68, 0.65)", accent: "#ef4444" },
+    { title: "CR7 Moment #2", src: "./images (6).jpeg", glow: "rgba(59, 130, 246, 0.65)", accent: "#3b82f6" },
+    { title: "CR7 Moment #3", src: "./images (7).jpeg", glow: "rgba(234, 179, 8, 0.65)", accent: "#eab308" },
+    { title: "CR7 Moment #4", src: "./images (8).jpeg", glow: "rgba(16, 185, 129, 0.65)", accent: "#10b981" },
+    { title: "CR7 Moment #5", src: "./images (9).jpeg", glow: "rgba(168, 85, 247, 0.65)", accent: "#a855f7" },
+    { title: "CR7 Moment #6", src: "./images (10).jpeg", glow: "rgba(249, 115, 22, 0.65)", accent: "#f97316" },
+    { title: "CR7 Goal Celebration", src: "./pngtree-cristiano-ronaldo-football-player-celebrating-goal-illustration-png-image_13305749.png", glow: "rgba(249, 115, 22, 0.65)", accent: "#f97316" }
   ];
 
   let current = 0;
@@ -53,7 +54,10 @@ if (gridEl) {
     track.innerHTML = "";
     cr7Slides.forEach((slide, idx) => {
       const img = document.createElement("img");
-      img.src = slide.src;
+      img.onerror = () => {
+        img.classList.add("hidden");
+      };
+      img.src = encodeURI(slide.src);
       img.alt = slide.title;
       img.className = "cr7-card";
       if (idx === current) {

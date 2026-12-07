@@ -990,7 +990,192 @@
     window.addEventListener("scroll", updateOnScroll, { passive: true });
     updateOnScroll();
   }
+/* =========================================================
+   CINEMATIC WATER / LIQUID FLOW LINK TRANSITION (JS ONLY)
+   ========================================================= */
+(function initCinematicWaterTransition() {
+  // 1. पहले चेक करें कि ओवरले पहले से मौजूद तो नहीं है
+  if (document.getElementById("cinematic-water-overlay")) return;
 
+  // 2. आवश्यक CSS को सीधे JS से इंजेक्ट करें
+  const style = document.createElement("style");
+  style.textContent = `
+    #cinematic-water-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #cinematic-water-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    #cinematic-water-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .water-ripple-ring {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.8), inset 0 0 12px rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 1000000;
+      animation: waterRippleExpand 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes waterRippleExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(14);
+        opacity: 0;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 3. SVG लिक्विड वेव ओवरले तैयार करें
+  const overlay = document.createElement("div");
+  overlay.id = "cinematic-water-overlay";
+  overlay.innerHTML = `
+    <svg id="cinematic-water-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="primeWaterGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#020617" />
+          <stop offset="45%" stop-color="#0f172a" />
+          <stop offset="80%" stop-color="#0369a1" />
+          <stop offset="100%" stop-color="#38bdf8" />
+        </linearGradient>
+        <linearGradient id="primeWaterFoam" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(186, 230, 253, 0.15)" />
+          <stop offset="50%" stop-color="rgba(255, 255, 255, 0.55)" />
+          <stop offset="100%" stop-color="rgba(56, 189, 248, 0.2)" />
+        </linearGradient>
+      </defs>
+      <!-- पीछे की हल्की चमकदार लहर (Foam/Glow Layer) -->
+      <path id="water-wave-back" fill="url(#primeWaterFoam)" d="M 0 100 Q 50 100 100 100 L 100 100 L 0 100 Z"></path>
+      <!-- मुख्य गहरा लिक्विड फ़्लो (Main Liquid Body) -->
+      <path id="water-wave-main" fill="url(#primeWaterGrad)" d="M 0 100 Q 50 100 100 100 L 100 100 L 0 100 Z"></path>
+    </svg>
+  `;
+  document.body.appendChild(overlay);
+
+  const waveMain = document.getElementById("water-wave-main");
+  const waveBack = document.getElementById("water-wave-back");
+  let isTransitioning = false;
+
+  // 4. स्मूद नेचुरल वेव एनिमेशन फ़ंक्शन
+  function triggerWaterFlow(targetUrl, clickX, clickY) {
+    if (isTransitioning) return;
+    isTransitioning = true;
+
+    // क्लिक वाली जगह पर पानी की रिपल (बूंद गिरने जैसा असर)
+    const ripple = document.createElement("div");
+    ripple.className = "water-ripple-ring";
+    ripple.style.left = `${clickX}px`;
+    ripple.style.top = `${clickY}px`;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 800);
+
+    overlay.classList.add("active");
+
+    const duration = 750; // मिलीसेकंड (सिनेमैटिक स्पीड)
+    const startTime = performance.now();
+
+    function animateWave(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Ease-in-out cubic स्मूद गति के लिए
+      const ease = progress < 0.5
+        ? 4 * progress * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+      // नीचे (100) से ऊपर (-15) तक पानी का उठना
+      const baseLevel = 105 - ease * 125;
+
+      // नेचुरल लहरों का उतार-चढ़ाव (Sine wave oscillation)
+      const waveAmp1 = Math.sin(progress * Math.PI) * 14;
+      const waveAmp2 = Math.cos(progress * Math.PI * 1.5) * 10;
+
+      const cp1Y = baseLevel - waveAmp1;
+      const cp2Y = baseLevel + waveAmp2;
+
+      // मुख्य लहर का पाथ
+      const dMain = `
+        M 0 100
+        L 0 ${baseLevel}
+        C 30 ${cp1Y}, 70 ${cp2Y}, 100 ${baseLevel - 4}
+        L 100 100
+        Z
+      `;
+
+      // पीछे की फोम/ग्लो लहर (थोड़ा आगे चलती हुई)
+      const backLevel = baseLevel - 5;
+      const dBack = `
+        M 0 100
+        L 0 ${backLevel}
+        C 35 ${backLevel + waveAmp2}, 65 ${backLevel - waveAmp1}, 100 ${backLevel - 2}
+        L 100 100
+        Z
+      `;
+
+      waveMain.setAttribute("d", dMain);
+      waveBack.setAttribute("d", dBack);
+
+      if (progress < 1) {
+        requestAnimationFrame(animateWave);
+      } else {
+        // एनिमेशन पूरा होते ही नए लिंक पर जाएँ
+        window.location.href = targetUrl;
+      }
+    }
+
+    requestAnimationFrame(animateWave);
+  }
+
+  // 5. पेज लोड होने पर अगर पिछली स्क्रीन से आए हैं तो स्मूद फेड-आउट
+  window.addEventListener("pageshow", () => {
+    isTransitioning = false;
+    overlay.classList.remove("active");
+  });
+
+  // 6. सभी लिंक्स पर क्लिक सुनें
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a");
+    if (!link) return;
+
+    const href = link.getAttribute("href");
+    if (
+      !href ||
+      href.startsWith("#") ||
+      href.startsWith("mailto:") ||
+      href.startsWith("tel:") ||
+      href.startsWith("javascript:") ||
+      link.target === "_blank" ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey
+    ) {
+      return;
+    }
+
+    // केवल उसी वेबसाइट के लिंक्स या सामान्य नेविगेशन पर चलाएँ
+    e.preventDefault();
+    triggerWaterFlow(link.href, e.clientX, e.clientY);
+  });
+})();
   renderShortsGrid();
   initCr7Carousel();
   initFullscreenMountainScroll();

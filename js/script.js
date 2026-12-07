@@ -1174,7 +1174,265 @@
     // केवल उसी वेबसाइट के लिंक्स या सामान्य नेविगेशन पर चलाएँ
     e.preventDefault();
     triggerWaterFlow(link.href, e.clientX, e.clientY);
+  });/* =========================================================
+   FOOTBALL PITCH & INTERACTIVE BALL INTERFACE (CLEAN JS)
+   ========================================================= */
+(function initFootballInterface() {
+  if (document.getElementById("football-interface-layer")) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #football-interface-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #football-pitch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.22;
+    }
+    #interactive-soccer-ball {
+      position: fixed;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      z-index: 99995;
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.55),
+        inset -8px -8px 16px rgba(0, 0, 0, 0.45),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.85);
+      background: radial-gradient(circle at 30% 28%, #ffffff 0%, #e2e8f0 65%, #94a3b8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #interactive-soccer-ball:active {
+      cursor: grabbing;
+    }
+    #soccer-ball-spinner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      transform: rotate(0deg);
+    }
+    .ball-patch-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      background: #0f172a;
+      clip-path: polygon(50% 0%, 98% 35%, 79% 91%, 21% 91%, 2% 35%);
+      transform: translate(-50%, -50%);
+    }
+    .ball-patch-top {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      width: 13px;
+      height: 11px;
+      background: #0f172a;
+      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+      transform: translateX(-50%);
+    }
+    .ball-patch-left {
+      position: absolute;
+      top: 38%;
+      left: 4px;
+      width: 11px;
+      height: 14px;
+      background: #0f172a;
+      clip-path: polygon(0% 15%, 100% 0%, 100% 100%, 0% 85%);
+    }
+    .ball-patch-right {
+      position: absolute;
+      top: 38%;
+      right: 4px;
+      width: 11px;
+      height: 14px;
+      background: #0f172a;
+      clip-path: polygon(0% 0%, 100% 15%, 100% 85%, 0% 100%);
+    }
+    .ball-patch-bottom-left {
+      position: absolute;
+      bottom: 6px;
+      left: 15px;
+      width: 12px;
+      height: 11px;
+      background: #0f172a;
+      clip-path: polygon(10% 0%, 100% 15%, 80% 100%, 0% 80%);
+    }
+    .ball-patch-bottom-right {
+      position: absolute;
+      bottom: 6px;
+      right: 15px;
+      width: 12px;
+      height: 11px;
+      background: #0f172a;
+      clip-path: polygon(0% 15%, 90% 0%, 100% 80%, 20% 100%);
+    }
+    .stadium-hud-badge {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 99994;
+      pointer-events: none;
+      background: rgba(2, 6, 23, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stadium-hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const layer = document.createElement("div");
+  layer.id = "football-interface-layer";
+  layer.innerHTML = `
+    <svg id="football-pitch-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+      <rect x="60" y="50" width="1080" height="600" fill="none" stroke="#ffffff" stroke-width="4" />
+      <line x1="600" y1="50" x2="600" y2="650" stroke="#ffffff" stroke-width="4" />
+      <circle cx="600" cy="350" r="95" fill="none" stroke="#ffffff" stroke-width="4" />
+      <circle cx="600" cy="350" r="6" fill="#ffffff" />
+      <rect x="60" y="175" width="170" height="350" fill="none" stroke="#ffffff" stroke-width="4" />
+      <rect x="60" y="255" width="60" height="190" fill="none" stroke="#ffffff" stroke-width="4" />
+      <rect x="970" y="175" width="170" height="350" fill="none" stroke="#ffffff" stroke-width="4" />
+      <rect x="1080" y="255" width="60" height="190" fill="none" stroke="#ffffff" stroke-width="4" />
+    </svg>
+  `;
+  document.body.appendChild(layer);
+
+  const ball = document.createElement("div");
+  ball.id = "interactive-soccer-ball";
+  ball.title = "Drag or click the football";
+  ball.innerHTML = `
+    <div id="soccer-ball-spinner">
+      <div class="ball-patch-center"></div>
+      <div class="ball-patch-top"></div>
+      <div class="ball-patch-left"></div>
+      <div class="ball-patch-right"></div>
+      <div class="ball-patch-bottom-left"></div>
+      <div class="ball-patch-bottom-right"></div>
+    </div>
+  `;
+  document.body.appendChild(ball);
+
+  const hud = document.createElement("div");
+  hud.className = "stadium-hud-badge";
+  hud.innerHTML = `
+    <span class="stadium-hud-dot"></span>
+    <span>PITCH MODE - CLICK OR DRAG BALL</span>
+  `;
+  document.body.appendChild(hud);
+
+  const spinner = document.getElementById("soccer-ball-spinner");
+
+  let x = Math.max(20, window.innerWidth - 120);
+  let y = Math.max(20, window.innerHeight - 140);
+  let vx = -2.2;
+  let vy = -1.6;
+  let angle = 0;
+  let isDragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+
+  const size = 64;
+
+  ball.addEventListener("pointerdown", (e) => {
+    isDragging = true;
+    ball.setPointerCapture(e.pointerId);
+    const rect = ball.getBoundingClientRect();
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    vx = 0;
+    vy = 0;
   });
+
+  ball.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    x = e.clientX - dragOffsetX;
+    y = e.clientY - dragOffsetY;
+    angle += 6;
+  });
+
+  ball.addEventListener("pointerup", (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    ball.releasePointerCapture(e.pointerId);
+    vx = (Math.random() - 0.5) * 10;
+    vy = (Math.random() - 0.5) * 10;
+  });
+
+  ball.addEventListener("click", () => {
+    vx = (Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 5);
+    vy = -(5 + Math.random() * 5);
+  });
+
+  function updateFootball() {
+    if (!isDragging) {
+      x += vx;
+      y += vy;
+
+      vx *= 0.996;
+      vy *= 0.996;
+
+      if (Math.abs(vx) < 0.8) vx = vx >= 0 ? 0.9 : -0.9;
+      if (Math.abs(vy) < 0.8) vy = vy >= 0 ? 0.9 : -0.9;
+
+      const maxX = Math.max(0, window.innerWidth - size);
+      const maxY = Math.max(0, window.innerHeight - size);
+
+      if (x <= 0) {
+        x = 0;
+        vx = Math.abs(vx);
+      } else if (x >= maxX) {
+        x = maxX;
+        vx = -Math.abs(vx);
+      }
+
+      if (y <= 0) {
+        y = 0;
+        vy = Math.abs(vy);
+      } else if (y >= maxY) {
+        y = maxY;
+        vy = -Math.abs(vy);
+      }
+
+      angle += (vx + vy) * 1.4;
+    }
+
+    ball.style.left = `${x}px`;
+    ball.style.top = `${y}px`;
+    spinner.style.transform = `rotate(${angle}deg)`;
+
+    requestAnimationFrame(updateFootball);
+  }
+
+  requestAnimationFrame(updateFootball);
+})();
 })();
   renderShortsGrid();
   initCr7Carousel();

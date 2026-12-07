@@ -1433,8 +1433,183 @@
 
   requestAnimationFrame(updateFootball);
 })();
-})();
+})()
   renderShortsGrid();
-  initCr7Carousel();
+  initCr7Carousel();/* =========================================================
+   INSTANT CINEMATIC WATER FLOOD INTRO TRANSITION (0% HINDI)
+   ========================================================= */
+(function runWaterFloodIntro() {
+  if (document.getElementById("water-flood-screen")) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #water-flood-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    #water-flood-screen.done {
+      opacity: 0;
+    }
+    #water-flood-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const container = document.createElement("div");
+  container.id = "water-flood-screen";
+  container.innerHTML = `<canvas id="water-flood-canvas"></canvas>`;
+  document.body.appendChild(container);
+
+  const canvas = document.getElementById("water-flood-canvas");
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  const startTime = performance.now();
+  const totalDuration = 2200; // ms: flood rise, peak surge, and drain down
+
+  // Subtle floating water droplets / foam bubbles during the flood
+  const droplets = Array.from({ length: 36 }, (_, i) => ({
+    xRatio: (i * 0.031 + (i % 5) * 0.017) % 1,
+    speed: 0.6 + (i % 7) * 0.14,
+    radius: 2 + (i % 4) * 1.4,
+    phase: i * 0.75
+  }));
+
+  function renderFlood(now) {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const elapsed = now - startTime;
+    const t = Math.min(elapsed / totalDuration, 1);
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Flood height curve: rises fast from bottom (0 -> 0.45), lingers/surges (0.45 -> 0.62), drains down (0.62 -> 1.0)
+    let waterLevelRatio;
+    if (t < 0.45) {
+      const p = t / 0.45;
+      const easeOutCubic = 1 - Math.pow(1 - p, 3);
+      waterLevelRatio = easeOutCubic * 1.08;
+    } else if (t < 0.62) {
+      const p = (t - 0.45) / 0.17;
+      waterLevelRatio = 1.08 - Math.sin(p * Math.PI) * 0.05;
+    } else {
+      const p = (t - 0.62) / 0.38;
+      const easeInOutQuad = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      waterLevelRatio = (1.03 - easeInOutQuad * 1.18);
+    }
+
+    const baseY = height * (1 - waterLevelRatio);
+    const waveDecay = t > 0.75 ? Math.max(0, 1 - (t - 0.75) / 0.25) : 1;
+    const ampPrimary = 26 * waveDecay;
+    const ampSecondary = 16 * waveDecay;
+    const timeSec = elapsed * 0.0065;
+
+    // Back wave layer (deeper teal/cyan)
+    ctx.beginPath();
+    ctx.moveTo(0, height + 20);
+    for (let x = 0; x <= width + 24; x += 24) {
+      const nx = x / width;
+      const y =
+        baseY -
+        14 +
+        Math.sin(nx * Math.PI * 3 + timeSec * 1.1) * ampSecondary +
+        Math.cos(nx * Math.PI * 5 - timeSec * 0.8) * (ampSecondary * 0.45);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(width, height + 20);
+    ctx.closePath();
+
+    const backGrad = ctx.createLinearGradient(0, baseY - 60, 0, height);
+    backGrad.addColorStop(0, "rgba(56, 189, 248, 0.72)");
+    backGrad.addColorStop(0.5, "rgba(2, 132, 199, 0.86)");
+    backGrad.addColorStop(1, "rgba(12, 74, 110, 0.96)");
+    ctx.fillStyle = backGrad;
+    ctx.fill();
+
+    // Main flood water body
+    ctx.beginPath();
+    ctx.moveTo(0, height + 20);
+    for (let x = 0; x <= width + 20; x += 20) {
+      const nx = x / width;
+      const y =
+        baseY +
+        Math.sin(nx * Math.PI * 2.5 - timeSec * 1.35) * ampPrimary +
+        Math.sin(nx * Math.PI * 6 + timeSec * 1.9) * (ampPrimary * 0.32);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(width, height + 20);
+    ctx.closePath();
+
+    const mainGrad = ctx.createLinearGradient(0, baseY - 40, 0, height);
+    mainGrad.addColorStop(0, "rgba(125, 211, 252, 0.82)");
+    mainGrad.addColorStop(0.25, "rgba(3, 105, 161, 0.92)");
+    mainGrad.addColorStop(1, "rgba(2, 6, 23, 0.98)");
+    ctx.fillStyle = mainGrad;
+    ctx.fill();
+
+    // Bright surface crest highlight
+    ctx.beginPath();
+    for (let x = 0; x <= width + 20; x += 20) {
+      const nx = x / width;
+      const y =
+        baseY +
+        Math.sin(nx * Math.PI * 2.5 - timeSec * 1.35) * ampPrimary +
+        Math.sin(nx * Math.PI * 6 + timeSec * 1.9) * (ampPrimary * 0.32);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Floating spray / droplets near the crest
+    for (const d of droplets) {
+      const dx =
+        d.xRatio * width + Math.sin(timeSec * d.speed + d.phase) * 18;
+      const dy =
+        baseY -
+        12 -
+        ((Math.sin(timeSec * d.speed * 1.4 + d.phase) + 1) * 0.5) * 34;
+
+      if (dy < height && waterLevelRatio > 0.05) {
+        ctx.beginPath();
+        ctx.arc(dx, dy, d.radius * waveDecay, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(240, 249, 255, 0.65)";
+        ctx.fill();
+      }
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(renderFlood);
+    } else {
+      container.classList.add("done");
+      setTimeout(() => {
+        window.removeEventListener("resize", resizeCanvas);
+        container.remove();
+        style.remove();
+      }, 480);
+    }
+  }
+
+  requestAnimationFrame(renderFlood);
+})();
   initFullscreenMountainScroll();
 })();
